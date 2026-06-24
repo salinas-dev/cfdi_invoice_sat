@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital"
+    Version="4.0" Serie="T" Folio="1" Fecha="2025-06-01T12:00:00"
+    SubTotal="1000.00" Descuento="0.00" Moneda="MXN" Total="1160.00"
+    TipoDeComprobante="I" FormaPago="03" MetodoPago="PUE">
+    <cfdi:Emisor Rfc="AAA010101AAA" Nombre="EMPRESA DEMO" RegimenFiscal="601"/>
+    <cfdi:Receptor Rfc="CCC030303CCC" Nombre="CLIENTE DEMO" RegimenFiscalReceptor="601" UsoCFDI="G03"/>
+    <cfdi:Conceptos>
+        <cfdi:Concepto ClaveProdServ="01010101" Cantidad="1" ClaveUnidad="E48"
+            Descripcion="Servicio demo" ValorUnitario="1000.00" Importe="1000.00"/>
+    </cfdi:Conceptos>
+    <cfdi:Impuestos TotalImpuestosTrasladados="160.00">
+        <cfdi:Traslados>
+            <cfdi:Traslado Base="1000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="160.00"/>
+        </cfdi:Traslados>
+    </cfdi:Impuestos>
+    <cfdi:Complemento>
+        <tfd:TimbreFiscalDigital Version="1.1"
+            UUID="D4E5F6A7-B8C9-0123-DEF0-123456789ABC"
+            FechaTimbrado="2025-06-01T12:01:00"
+            RfcProvCertif="AAA010101AAA"/>
+    </cfdi:Complemento>
+</cfdi:Comprobante>

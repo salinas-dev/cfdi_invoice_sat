@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:15
+    container_name: cfdi_postgres
+    environment:
+      POSTGRES_DB: cfdi_invoice_sat_db
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+
+  odoo:
+    image: odoo:17
+    container_name: cfdi_odoo
+    depends_on:
+      - db
+    ports:
+      - "8069:8069"
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: odoo
+    volumes:
+      - odoo_data:/var/lib/odoo
+      - ./addons:/mnt/extra-addons
+      - ./odoo.conf:/etc/odoo/odoo.conf:ro
+    restart: unless-stopped
+    command: odoo -c /etc/odoo/odoo.conf
+
+volumes:
+  postgres_data:
+    name: cfdi_postgres_data
+  odoo_data:
+    name: cfdi_odoo_data

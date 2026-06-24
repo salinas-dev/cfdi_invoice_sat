@@ -1,0 +1,8 @@
+# Dependencias Python para desarrollo, pruebas y exportación Excel
+lxml>=4.9.0
+xlsxwriter>=3.1.0
+requests>=2.31.0
+
+# Calidad de código (opcional)
+# pylint-odoo>=8.0.0
+# pre-commit>=3.0.0

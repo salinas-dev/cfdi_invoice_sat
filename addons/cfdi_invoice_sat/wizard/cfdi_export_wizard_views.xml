@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_cfdi_export_wizard_form" model="ir.ui.view">
+        <field name="name">cfdi.export.wizard.form</field>
+        <field name="model">cfdi.export.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Exportar Excel">
+                <group invisible="not file_data">
+                    <field name="file_name" invisible="1"/>
+                    <field name="file_data" filename="file_name"/>
+                </group>
+                <footer>
+                    <button string="Cerrar" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

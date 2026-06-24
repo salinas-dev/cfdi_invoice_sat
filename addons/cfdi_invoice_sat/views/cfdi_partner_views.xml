@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_cfdi_partner_tree" model="ir.ui.view">
+        <field name="name">cfdi.partner.tree</field>
+        <field name="model">cfdi.partner</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="rfc"/>
+                <field name="partner_type"/>
+                <field name="regimen_fiscal"/>
+                <field name="issued_total" sum="Emitido"/>
+                <field name="received_total" sum="Recibido"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_cfdi_partner_form" model="ir.ui.view">
+        <field name="name">cfdi.partner.form</field>
+        <field name="model">cfdi.partner</field>
+        <field name="arch" type="xml">
+            <form string="Contacto fiscal">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="rfc"/>
+                            <field name="partner_type"/>
+                            <field name="regimen_fiscal"/>
+                        </group>
+                        <group>
+                            <field name="email"/>
+                            <field name="phone"/>
+                            <field name="res_partner_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="CFDIs emitidos">
+                            <field name="issued_invoice_ids" readonly="1">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="uuid"/>
+                                    <field name="total"/>
+                                    <field name="state"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="CFDIs recibidos">
+                            <field name="received_invoice_ids" readonly="1">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="uuid"/>
+                                    <field name="total"/>
+                                    <field name="state"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cfdi_partner_search" model="ir.ui.view">
+        <field name="name">cfdi.partner.search</field>
+        <field name="model">cfdi.partner</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="rfc"/>
+                <filter string="Clientes" name="clients" domain="[('partner_type','in',['client','both'])]"/>
+                <filter string="Proveedores" name="suppliers" domain="[('partner_type','in',['supplier','both'])]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cfdi_partner" model="ir.actions.act_window">
+        <field name="name">Contactos fiscales</field>
+        <field name="res_model">cfdi.partner</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+</odoo>

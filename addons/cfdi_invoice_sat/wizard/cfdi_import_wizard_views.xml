@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_cfdi_import_wizard_form" model="ir.ui.view">
+        <field name="name">cfdi.import.wizard.form</field>
+        <field name="model">cfdi.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Importación masiva CFDI">
+                <group invisible="imported_count > 0">
+                    <field name="xml_filename" invisible="1"/>
+                    <field name="xml_file" filename="xml_filename"/>
+                    <field name="zip_filename" invisible="1"/>
+                    <field name="zip_file" filename="zip_filename"/>
+                    <field name="auto_validate"/>
+                </group>
+                <group invisible="imported_count == 0">
+                    <field name="imported_count"/>
+                    <field name="duplicate_count"/>
+                    <field name="error_count"/>
+                    <field name="result_message"/>
+                </group>
+                <footer>
+                    <button name="action_import" string="Importar" type="object"
+                            class="btn-primary" invisible="imported_count > 0"/>
+                    <button string="Cerrar" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cfdi_import_wizard" model="ir.actions.act_window">
+        <field name="name">Importación masiva</field>
+        <field name="res_model">cfdi.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

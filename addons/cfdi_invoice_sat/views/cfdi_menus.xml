@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_cfdi_sat_root"
+              name="CFDI SAT"
+              web_icon="cfdi_invoice_sat,static/description/icon.png"
+              sequence="45"
+              groups="cfdi_invoice_sat.group_cfdi_assistant"/>
+<!--
+    <menuitem id="menu_cfdi_dashboard"
+              name="Dashboard"
+              parent="menu_cfdi_sat_root"
+              action="cfdi_dashboard_action"
+              sequence="5"/>
+-->
+    <menuitem id="menu_cfdi_issued"
+              name="CFDIs Emitidos"
+              parent="menu_cfdi_sat_root"
+              action="action_cfdi_invoice_issued"
+              sequence="10"/>
+
+    <menuitem id="menu_cfdi_received"
+              name="CFDIs Recibidos"
+              parent="menu_cfdi_sat_root"
+              action="action_cfdi_invoice_received"
+              sequence="20"/>
+
+    <menuitem id="menu_cfdi_import"
+              name="Importación masiva"
+              parent="menu_cfdi_sat_root"
+              action="action_cfdi_import_wizard"
+              sequence="25"
+              groups="cfdi_invoice_sat.group_cfdi_assistant"/>
+
+    <menuitem id="menu_cfdi_reports"
+              name="Reportes"
+              parent="menu_cfdi_sat_root"
+              sequence="30"/>
+
+    <menuitem id="menu_cfdi_report_income"
+              name="Ingresos mensuales"
+              parent="menu_cfdi_reports"
+              action="action_cfdi_report_income"
+              sequence="10"/>
+
+    <menuitem id="menu_cfdi_report_expense"
+              name="Gastos mensuales"
+              parent="menu_cfdi_reports"
+              action="action_cfdi_report_expense"
+              sequence="20"/>
+
+    <menuitem id="menu_cfdi_report_iva"
+              name="IVA mensual"
+              parent="menu_cfdi_reports"
+              action="action_cfdi_report_iva"
+              sequence="30"/>
+
+    <menuitem id="menu_cfdi_report_clients"
+              name="Ventas por cliente"
+              parent="menu_cfdi_reports"
+              action="action_cfdi_report_clients"
+              sequence="40"/>
+
+    <menuitem id="menu_cfdi_report_suppliers"
+              name="Compras por proveedor"
+              parent="menu_cfdi_reports"
+              action="action_cfdi_report_suppliers"
+              sequence="50"/>
+<!--
+    <menuitem id="menu_cfdi_report_pdf"
+              name="Listado PDF"
+              parent="menu_cfdi_reports"
+              action="action_report_cfdi_invoice_list"
+              sequence="60"/>
+-->
+    <menuitem id="menu_cfdi_reconciliation"
+              name="Conciliación Fiscal"
+              parent="menu_cfdi_sat_root"
+              action="action_cfdi_reconciliation"
+              sequence="40"
+              groups="cfdi_invoice_sat.group_cfdi_supervisor"/>
+
+    <menuitem id="menu_cfdi_partners"
+              name="Contactos fiscales"
+              parent="menu_cfdi_sat_root"
+              action="action_cfdi_partner"
+              sequence="50"
+              groups="cfdi_invoice_sat.group_cfdi_accountant"/>
+
+    <menuitem id="menu_cfdi_config"
+              name="Configuración"
+              parent="menu_cfdi_sat_root"
+              action="action_cfdi_config_settings"
+              sequence="90"
+              groups="cfdi_invoice_sat.group_cfdi_manager"/>
+
+    <record id="cfdi_dashboard_action" model="ir.actions.server">
+        <field name="name">Dashboard CFDI</field>
+        <field name="model_id" ref="model_cfdi_dashboard"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_dashboard()</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,13 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cfdi_invoice_assistant,cfdi.invoice.assistant,model_cfdi_invoice,group_cfdi_assistant,1,1,1,0
+access_cfdi_invoice_accountant,cfdi.invoice.accountant,model_cfdi_invoice,group_cfdi_accountant,1,1,1,0
+access_cfdi_invoice_supervisor,cfdi.invoice.supervisor,model_cfdi_invoice,group_cfdi_supervisor,1,1,1,0
+access_cfdi_invoice_manager,cfdi.invoice.manager,model_cfdi_invoice,group_cfdi_manager,1,1,1,1
+access_cfdi_partner_assistant,cfdi.partner.assistant,model_cfdi_partner,group_cfdi_assistant,1,0,0,0
+access_cfdi_partner_accountant,cfdi.partner.accountant,model_cfdi_partner,group_cfdi_accountant,1,1,1,0
+access_cfdi_partner_manager,cfdi.partner.manager,model_cfdi_partner,group_cfdi_manager,1,1,1,1
+access_cfdi_tax_summary_accountant,cfdi.tax.summary.accountant,model_cfdi_tax_summary,group_cfdi_accountant,1,1,1,1
+access_cfdi_payment_accountant,cfdi.payment.accountant,model_cfdi_payment,group_cfdi_accountant,1,1,1,1
+access_cfdi_dashboard_assistant,cfdi.dashboard.assistant,model_cfdi_dashboard,group_cfdi_assistant,1,0,1,0
+access_cfdi_import_wizard_assistant,cfdi.import.wizard.assistant,model_cfdi_import_wizard,group_cfdi_assistant,1,1,1,1
+access_cfdi_export_wizard_accountant,cfdi.export.wizard.accountant,model_cfdi_export_wizard,group_cfdi_accountant,1,1,1,1

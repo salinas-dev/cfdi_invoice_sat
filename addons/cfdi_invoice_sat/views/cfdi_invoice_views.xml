@@ -1,0 +1,383 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- TREE -->
+    <record id="view_cfdi_invoice_tree" model="ir.ui.view">
+        <field name="name">cfdi.invoice.tree</field>
+        <field name="model">cfdi.invoice</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="is_duplicate or has_fiscal_inconsistency"
+                  decoration-success="state == 'reviewed'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="uuid"/>
+		<field name="is_duplicate" invisible="1"/>
+		<field name="has_fiscal_inconsistency" invisible="1"/>
+                <field name="fecha_emision"/>
+                <field name="cfdi_type"/>
+                <field name="rfc_emisor"/>
+                <field name="rfc_receptor"/>
+                <field name="subtotal" optional="hide"/>
+                <field name="iva"/>
+                <field name="total" sum="Total"/>
+                <field name="moneda"/>
+                <field name="sat_state" widget="badge"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'reviewed'"
+                       decoration-info="state == 'validated'"
+                       decoration-warning="state == 'draft'"
+                       decoration-danger="state == 'cancelled'"/>
+                <field name="is_duplicate" optional="show"/>
+                <field name="is_reviewed" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- FORM -->
+    <record id="view_cfdi_invoice_form" model="ir.ui.view">
+        <field name="name">cfdi.invoice.form</field>
+        <field name="model">cfdi.invoice</field>
+        <field name="arch" type="xml">
+            <form string="CFDI">
+                <header>
+                    <button name="action_validate" type="object" string="Validar"
+                            class="btn-primary" invisible="state != 'draft'"
+                            groups="cfdi_invoice_sat.group_cfdi_accountant"/>
+                    <button name="action_mark_reviewed" type="object" string="Marcar revisado"
+                            invisible="state not in ('validated',)"
+                            groups="cfdi_invoice_sat.group_cfdi_supervisor"/>
+                    <button name="action_cancel" type="object" string="Cancelar"
+                            invisible="state in ('cancelled', 'draft')"
+                            groups="cfdi_invoice_sat.group_cfdi_supervisor"/>
+                    <button name="action_draft" type="object" string="Regresar a borrador"
+                            invisible="state == 'draft'"
+                            groups="cfdi_invoice_sat.group_cfdi_supervisor"/>
+                    <button name="action_parse_xml" type="object" string="Procesar XML"
+                            invisible="not xml_file or state != 'draft'"
+                            groups="cfdi_invoice_sat.group_cfdi_assistant"/>
+                    <button name="action_query_sat_status" type="object" string="Consultar SAT"
+                            groups="cfdi_invoice_sat.group_cfdi_accountant"/>
+                    <button name="action_export_excel" type="object" string="Exportar Excel"
+                            groups="cfdi_invoice_sat.group_cfdi_accountant"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,validated,reviewed,cancelled"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box"/>
+                    <widget name="web_ribbon" title="Duplicado" bg_color="text-bg-danger"
+                            invisible="not is_duplicate"/>
+                    <widget name="web_ribbon" title="Inconsistencia" bg_color="text-bg-warning"
+                            invisible="not has_fiscal_inconsistency"/>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group string="General">
+                            <field name="uuid" readonly="state not in ('draft',)"/>
+                            <field name="serie" readonly="state not in ('draft',)"/>
+                            <field name="folio" readonly="state not in ('draft',)"/>
+                            <field name="fecha_emision" readonly="state not in ('draft',)"/>
+                            <field name="fecha_timbrado" readonly="1"/>
+                            <field name="tipo_comprobante" readonly="state not in ('draft',)"/>
+                            <field name="cfdi_type" readonly="1"/>
+                        </group>
+                        <group string="Control">
+                            <field name="sat_state" readonly="1"/>
+                            <field name="is_duplicate" readonly="1"/>
+                            <field name="duplicate_of_id" readonly="1" invisible="not is_duplicate"/>
+                            <field name="has_fiscal_inconsistency" readonly="1"/>
+                            <field name="fiscal_inconsistency_note" readonly="1"
+                                   invisible="not has_fiscal_inconsistency"/>
+                            <field name="is_reviewed" readonly="1"/>
+                            <field name="review_date" readonly="1"/>
+                            <field name="review_user_id" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Emisor / Receptor" name="parties">
+                            <group>
+                                <group string="Emisor">
+                                    <field name="rfc_emisor" readonly="state not in ('draft',)"/>
+                                    <field name="nombre_emisor" readonly="state not in ('draft',)"/>
+                                    <field name="regimen_fiscal_emisor" readonly="state not in ('draft',)"/>
+                                    <field name="partner_emisor_id" readonly="1"/>
+                                </group>
+                                <group string="Receptor">
+                                    <field name="rfc_receptor" readonly="state not in ('draft',)"/>
+                                    <field name="nombre_receptor" readonly="state not in ('draft',)"/>
+                                    <field name="regimen_fiscal_receptor" readonly="state not in ('draft',)"/>
+                                    <field name="uso_cfdi" readonly="state not in ('draft',)"/>
+                                    <field name="partner_receptor_id" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Fiscal" name="fiscal">
+                            <group>
+                                <group>
+                                    <field name="forma_pago" readonly="state not in ('draft',)"/>
+                                    <field name="metodo_pago" readonly="state not in ('draft',)"/>
+                                    <field name="moneda" readonly="state not in ('draft',)"/>
+                                    <field name="tipo_cambio" readonly="state not in ('draft',)"/>
+                                </group>
+                                <group string="Importes">
+                                    <field name="subtotal" readonly="state not in ('draft',)"/>
+                                    <field name="descuento" readonly="state not in ('draft',)"/>
+                                    <field name="iva" readonly="state not in ('draft',)"/>
+                                    <field name="ieps" readonly="state not in ('draft',)"/>
+                                    <field name="retenciones" readonly="state not in ('draft',)"/>
+                                    <field name="impuestos" readonly="state not in ('draft',)"/>
+                                    <field name="total" readonly="state not in ('draft',)"/>
+                                </group>
+                            </group>
+                            <field name="tax_summary_ids" readonly="1">
+                                <tree editable="bottom">
+                                    <field name="tax_type"/>
+                                    <field name="base_amount"/>
+                                    <field name="rate"/>
+                                    <field name="amount"/>
+                                    <field name="is_retention"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Archivos" name="files">
+                            <group>
+                                <group>
+                                    <field name="xml_filename" invisible="1"/>
+                                    <field name="xml_file" filename="xml_filename"
+                                           readonly="state not in ('draft',)"/>
+                                </group>
+                                <group>
+                                    <field name="pdf_filename" invisible="1"/>
+                                    <field name="pdf_file" filename="pdf_filename"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Pagos" name="payments">
+                            <field name="payment_ids">
+                                <tree editable="bottom">
+                                    <field name="payment_date"/>
+                                    <field name="amount"/>
+                                    <field name="forma_pago"/>
+                                    <field name="notes"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Observaciones" name="notes">
+                            <field name="notes" placeholder="Notas..."/>
+                            <field name="internal_comments" placeholder="Comentarios internos..."/>
+                            <field name="sat_state_message" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- SEARCH -->
+    <record id="view_cfdi_invoice_search" model="ir.ui.view">
+        <field name="name">cfdi.invoice.search</field>
+        <field name="model">cfdi.invoice</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="uuid"/>
+                <field name="name"/>
+                <field name="rfc_emisor"/>
+                <field name="rfc_receptor"/>
+                <field name="serie"/>
+                <field name="folio"/>
+                <separator/>
+                <filter string="Borrador" name="draft" domain="[('state','=','draft')]"/>
+                <filter string="Validado" name="validated" domain="[('state','=','validated')]"/>
+                <filter string="Revisado" name="reviewed" domain="[('state','=','reviewed')]"/>
+                <filter string="Cancelado" name="cancelled" domain="[('state','=','cancelled')]"/>
+                <separator/>
+                <filter string="Emitidos" name="issued" domain="[('cfdi_type','=','issued')]"/>
+                <filter string="Recibidos" name="received" domain="[('cfdi_type','=','received')]"/>
+                <separator/>
+                <filter string="Duplicados" name="duplicates" domain="[('is_duplicate','=',True)]"/>
+                <filter string="Inconsistencias" name="inconsistencies" domain="[('has_fiscal_inconsistency','=',True)]"/>
+                <filter string="Pendiente revisión" name="pending_review"
+                        domain="[('state','=','validated'),('is_reviewed','=',False)]"/>
+                <filter string="Cancelados SAT" name="sat_cancelled" domain="[('sat_state','=','cancelado')]"/>
+                <separator/>
+                <filter string="Fecha emisión" name="fecha_emision" date="fecha_emision"/>
+                <group expand="0" string="Agrupar por">
+                    <filter string="Estado" name="group_state" context="{'group_by':'state'}"/>
+                    <filter string="Clasificación" name="group_type" context="{'group_by':'cfdi_type'}"/>
+                    <filter string="RFC emisor" name="group_emisor" context="{'group_by':'rfc_emisor'}"/>
+                    <filter string="RFC receptor" name="group_receptor" context="{'group_by':'rfc_receptor'}"/>
+                    <filter string="Mes emisión" name="group_month" context="{'group_by':'fecha_emision:month'}"/>
+                    <filter string="Estado SAT" name="group_sat" context="{'group_by':'sat_state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- KANBAN -->
+    <record id="view_cfdi_invoice_kanban" model="ir.ui.view">
+        <field name="name">cfdi.invoice.kanban</field>
+        <field name="model">cfdi.invoice</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_mobile">
+                <field name="name"/>
+                <field name="uuid"/>
+                <field name="total"/>
+                <field name="cfdi_type"/>
+                <field name="state"/>
+                <field name="is_duplicate"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <strong><field name="name"/></strong>
+                            <div><field name="uuid"/></div>
+                            <div><field name="cfdi_type"/> — <field name="total"/></div>
+                            <field name="state" widget="label_selection"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- PIVOT -->
+    <record id="view_cfdi_invoice_pivot" model="ir.ui.view">
+        <field name="name">cfdi.invoice.pivot</field>
+        <field name="model">cfdi.invoice</field>
+        <field name="arch" type="xml">
+            <pivot string="Análisis CFDI">
+                <field name="fecha_emision" type="row" interval="month"/>
+                <field name="cfdi_type" type="col"/>
+                <field name="total" type="measure"/>
+                <field name="iva" type="measure"/>
+                <field name="subtotal" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- GRAPH -->
+    <record id="view_cfdi_invoice_graph_month" model="ir.ui.view">
+        <field name="name">cfdi.invoice.graph.month</field>
+        <field name="model">cfdi.invoice</field>
+        <field name="arch" type="xml">
+            <graph string="Facturación por mes" type="bar">
+                <field name="fecha_emision" interval="month"/>
+                <field name="total" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_cfdi_invoice_graph_client" model="ir.ui.view">
+        <field name="name">cfdi.invoice.graph.client</field>
+        <field name="model">cfdi.invoice</field>
+        <field name="arch" type="xml">
+            <graph string="Ventas por cliente" type="pie">
+                <field name="rfc_receptor"/>
+                <field name="total" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_cfdi_invoice_graph_supplier" model="ir.ui.view">
+        <field name="name">cfdi.invoice.graph.supplier</field>
+        <field name="model">cfdi.invoice</field>
+        <field name="arch" type="xml">
+            <graph string="Compras por proveedor" type="pie">
+                <field name="rfc_emisor"/>
+                <field name="total" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_cfdi_invoice_graph_iva" model="ir.ui.view">
+        <field name="name">cfdi.invoice.graph.iva</field>
+        <field name="model">cfdi.invoice</field>
+        <field name="arch" type="xml">
+            <graph string="IVA mensual" type="line">
+                <field name="fecha_emision" interval="month"/>
+                <field name="iva" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- ACTIONS -->
+    <record id="action_cfdi_invoice_all" model="ir.actions.act_window">
+        <field name="name">Todos los CFDIs</field>
+        <field name="res_model">cfdi.invoice</field>
+        <field name="view_mode">tree,kanban,form,pivot,graph</field>
+        <field name="search_view_id" ref="view_cfdi_invoice_search"/>
+    </record>
+
+    <record id="action_cfdi_invoice_issued" model="ir.actions.act_window">
+        <field name="name">CFDIs Emitidos</field>
+        <field name="res_model">cfdi.invoice</field>
+        <field name="view_mode">tree,kanban,form,pivot,graph</field>
+        <field name="domain">[('cfdi_type','=','issued')]</field>
+        <field name="context">{'search_default_validated': 0}</field>
+        <field name="search_view_id" ref="view_cfdi_invoice_search"/>
+    </record>
+
+    <record id="action_cfdi_invoice_received" model="ir.actions.act_window">
+        <field name="name">CFDIs Recibidos</field>
+        <field name="res_model">cfdi.invoice</field>
+        <field name="view_mode">tree,kanban,form,pivot,graph</field>
+        <field name="domain">[('cfdi_type','=','received')]</field>
+        <field name="search_view_id" ref="view_cfdi_invoice_search"/>
+    </record>
+
+    <record id="action_cfdi_report_income" model="ir.actions.act_window">
+        <field name="name">Ingresos mensuales</field>
+        <field name="res_model">cfdi.invoice</field>
+        <field name="view_mode">graph,pivot,tree</field>
+        <field name="view_id" ref="view_cfdi_invoice_graph_month"/>
+        <field name="domain">[('cfdi_type','=','issued'),('state','in',['validated','reviewed'])]</field>
+    </record>
+
+    <record id="action_cfdi_report_expense" model="ir.actions.act_window">
+        <field name="name">Gastos mensuales</field>
+        <field name="res_model">cfdi.invoice</field>
+        <field name="view_mode">graph,pivot,tree</field>
+        <field name="view_id" ref="view_cfdi_invoice_graph_month"/>
+        <field name="domain">[('cfdi_type','=','received'),('state','in',['validated','reviewed'])]</field>
+    </record>
+
+    <record id="action_cfdi_report_iva" model="ir.actions.act_window">
+        <field name="name">IVA mensual</field>
+        <field name="res_model">cfdi.invoice</field>
+        <field name="view_mode">graph,pivot</field>
+        <field name="view_id" ref="view_cfdi_invoice_graph_iva"/>
+        <field name="domain">[('state','in',['validated','reviewed'])]</field>
+    </record>
+
+    <record id="action_cfdi_report_clients" model="ir.actions.act_window">
+        <field name="name">Ventas por cliente</field>
+        <field name="res_model">cfdi.invoice</field>
+        <field name="view_mode">graph,pivot,tree</field>
+        <field name="view_id" ref="view_cfdi_invoice_graph_client"/>
+        <field name="domain">[('cfdi_type','=','issued'),('state','in',['validated','reviewed'])]</field>
+    </record>
+
+    <record id="action_cfdi_report_suppliers" model="ir.actions.act_window">
+        <field name="name">Compras por proveedor</field>
+        <field name="res_model">cfdi.invoice</field>
+        <field name="view_mode">graph,pivot,tree</field>
+        <field name="view_id" ref="view_cfdi_invoice_graph_supplier"/>
+        <field name="domain">[('cfdi_type','=','received'),('state','in',['validated','reviewed'])]</field>
+    </record>
+
+    <record id="action_cfdi_reconciliation" model="ir.actions.act_window">
+        <field name="name">Conciliación Fiscal</field>
+        <field name="res_model">cfdi.invoice</field>
+        <field name="view_mode">tree,form,pivot</field>
+        <field name="domain">['|',('is_duplicate','=',True),('has_fiscal_inconsistency','=',True)]</field>
+        <field name="context">{'search_default_inconsistencies': 1}</field>
+        <field name="search_view_id" ref="view_cfdi_invoice_search"/>
+    </record>
+
+</odoo>

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="base.main_company" model="res.company">
+        <field name="vat">AAA010101AAA</field>
+    </record>
+
+    <record id="demo_partner_client" model="cfdi.partner">
+        <field name="name">CLIENTE DEMO SA DE CV</field>
+        <field name="rfc">CCC030303CCC</field>
+        <field name="partner_type">client</field>
+        <field name="regimen_fiscal">601</field>
+    </record>
+
+    <record id="demo_partner_supplier" model="cfdi.partner">
+        <field name="name">PROVEEDOR EJEMPLO SA DE CV</field>
+        <field name="rfc">BBB020202BBB</field>
+        <field name="partner_type">supplier</field>
+        <field name="regimen_fiscal">601</field>
+    </record>
+
+    <record id="demo_cfdi_issued" model="cfdi.invoice">
+        <field name="name">CFDI/DEMO/00001</field>
+        <field name="uuid">A1B2C3D4-E5F6-7890-ABCD-EF1234567890</field>
+        <field name="serie">A</field>
+        <field name="folio">1001</field>
+        <field name="fecha_emision">2025-06-01 10:30:00</field>
+        <field name="rfc_emisor">AAA010101AAA</field>
+        <field name="nombre_emisor">EMPRESA DEMO SA DE CV</field>
+        <field name="rfc_receptor">CCC030303CCC</field>
+        <field name="nombre_receptor">CLIENTE DEMO SA DE CV</field>
+        <field name="uso_cfdi">G03</field>
+        <field name="tipo_comprobante">I</field>
+        <field name="metodo_pago">PUE</field>
+        <field name="moneda">MXN</field>
+        <field name="subtotal">10000.00</field>
+        <field name="iva">1600.00</field>
+        <field name="impuestos">1600.00</field>
+        <field name="total">11600.00</field>
+        <field name="cfdi_type">issued</field>
+        <field name="state">validated</field>
+        <field name="partner_receptor_id" ref="demo_partner_client"/>
+    </record>
+
+    <record id="demo_cfdi_received" model="cfdi.invoice">
+        <field name="name">CFDI/DEMO/00002</field>
+        <field name="uuid">B2C3D4E5-F6A7-8901-BCDE-F12345678901</field>
+        <field name="serie">B</field>
+        <field name="folio">2002</field>
+        <field name="fecha_emision">2025-06-15 14:00:00</field>
+        <field name="rfc_emisor">BBB020202BBB</field>
+        <field name="nombre_emisor">PROVEEDOR EJEMPLO SA DE CV</field>
+        <field name="rfc_receptor">AAA010101AAA</field>
+        <field name="nombre_receptor">EMPRESA DEMO SA DE CV</field>
+        <field name="tipo_comprobante">I</field>
+        <field name="moneda">MXN</field>
+        <field name="subtotal">5000.00</field>
+        <field name="iva">800.00</field>
+        <field name="impuestos">800.00</field>
+        <field name="total">5800.00</field>
+        <field name="cfdi_type">received</field>
+        <field name="state">validated</field>
+        <field name="partner_emisor_id" ref="demo_partner_supplier"/>
+    </record>
+
+    <record id="demo_cfdi_draft" model="cfdi.invoice">
+        <field name="name">CFDI/DEMO/00003</field>
+        <field name="uuid">C3D4E5F6-A7B8-9012-CDEF-123456789012</field>
+        <field name="fecha_emision">2025-06-20 09:00:00</field>
+        <field name="rfc_emisor">XXX010101XXX</field>
+        <field name="rfc_receptor">AAA010101AAA</field>
+        <field name="subtotal">1000.00</field>
+        <field name="iva">160.00</field>
+        <field name="total">1160.00</field>
+        <field name="cfdi_type">received</field>
+        <field name="state">draft</field>
+    </record>
+
+</odoo>
